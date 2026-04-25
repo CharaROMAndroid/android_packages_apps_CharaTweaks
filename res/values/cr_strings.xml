@@ -1931,12 +1931,6 @@ A small donation helps keep this project, and crDroid, alive and improving. You 
     <string name="gs_save">Save</string>
     <string name="gs_footer_body">The selected game sees the chosen device identity in its Build fields. Games are restarted when their configuration changes. Some games use this to unlock higher frame rates or graphics settings.</string>
 
-    <!-- Build details -->
-    <string name="build_maintainer_title">Device maintainer</string>
-    <string name="build_maintainer_unofficial">Unofficial</string>
-    <string name="build_maintainer_summary" translatable="false"></string>
-    <string name="build_maintainer_donate_url" translatable="false">https://crdroid.net/donate</string>
-
     <!-- Settings UI -->
     <string name="settings_icon_title">Settings style</string>
     <string name="settings_icon_summary">Customize Settings app UI style</string>
@@ -1997,8 +1991,18 @@ A small donation helps keep this project, and crDroid, alive and improving. You 
     <!-- Not shown in the UI; describes the preference for the settings API -->
     <string name="battery_saver_dark_theme_purpose">Controls whether Battery Saver turns on dark theme and prevents changing it until Battery Saver turns off.</string>
 
-    <!-- Face unlock: only start after swiping up on the lock screen -->
-    <string name="security_settings_face_require_swipe_title">Swipe up to use Face Unlock</string>
-    <string name="security_settings_face_require_swipe_summary">Only look for your face after you swipe up on the lock screen</string>
+    <!-- Build Details -->
+    <string name="build_maintainer_title">Chaos engineer</string>
+    <string name="build_maintainer_summary">Community</string>
+    <string name="build_maintainer_donate_url" translatable="false">https://paypal.me/bunnypad</string>
+    
+    <!-- Boot Animation-->
+    <string name="themes_boot_animation_title">Boot animation</string>
+    <string name="themes_boot_animation_summary">Set boot animation style</string>
+    <!-- Themes/Boot animation preview -->
+    <string name="boot_animation_preview_desc">Preview of the selected boot animation</string>
+    <string name="boot_animation_preview_summary">Displays a preview of the currently selected boot animation</string>
+    <string name="boot_animation_preview_title">Boot animation preview</string>
+    <string name="boot_animation_applied">Boot animation applied</string>
 </resources>
 
