@@ -25,6 +25,7 @@ import com.android.settings.R
 import com.android.settings.SettingsPreferenceFragment
 import com.android.settings.core.SubSettingLauncher
 import com.android.settingslib.spa.framework.theme.SettingsTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -34,7 +35,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.nio.charset.StandardCharsets
 import java.text.DateFormat
 import java.util.Date
 import java.util.concurrent.TimeUnit
@@ -69,12 +69,18 @@ class TrickyStore : SettingsPreferenceFragment() {
     private val targetPicker = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
-        result.data?.data?.let { uri ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.data?.let { importDocument(it, keybox = false) }
+        }
+    }
+
+    private fun importDocument(uri: android.net.Uri, keybox: Boolean) {
+        val resolver = requireContext().contentResolver
+        scope.launch {
             try {
                 importTargets(readImport(uri, MAX_TARGETS_BYTES))
             } catch (e: Exception) {
-                toast(getString(R.string.ts_failed, e.message ?: ""))
+                if (isAdded) toast(getString(R.string.ts_failed, e.message ?: ""))
             }
         }
     }
@@ -146,14 +152,26 @@ class TrickyStore : SettingsPreferenceFragment() {
             if (value.isNotEmpty() && !isValidPatchContent(value)) {
                 return getString(R.string.ts_invalid_patch)
             }
-            Settings.Secure.putString(requireContext().contentResolver, PATCH_KEY, value)
-            refreshStatus()
-            return null
+            return try {
+                check(Settings.Secure.putString(requireContext().contentResolver, PATCH_KEY, value)) {
+                    "Unable to save patch date"
+                }
+                refreshStatus()
+                null
+            } catch (e: Exception) {
+                getString(R.string.ts_failed, e.message ?: "")
+            }
         }
 
         override fun onDeletePatch() {
-            Settings.Secure.putString(requireContext().contentResolver, PATCH_KEY, "")
-            refreshStatus()
+            try {
+                check(Settings.Secure.putString(requireContext().contentResolver, PATCH_KEY, "")) {
+                    "Unable to delete patch date"
+                }
+                refreshStatus()
+            } catch (e: Exception) {
+                toast(getString(R.string.ts_failed, e.message ?: ""))
+            }
         }
 
         override fun onFlaggedKeep() {
@@ -254,14 +272,20 @@ class TrickyStore : SettingsPreferenceFragment() {
     }
 
     private fun deleteKeybox() {
-        checkJob?.cancel()
-        ui.checking = false
-        Settings.Secure.putString(requireContext().contentResolver, KEYBOX_KEY, "")
-        KeyboxInspector.clearReport(requireContext())
-        KeyboxMonitor.sync(requireContext())
-        stopGmsFamily()
-        toast(getString(R.string.ts_keybox_deleted))
-        refreshStatus()
+        try {
+            check(Settings.Secure.putString(requireContext().contentResolver, KEYBOX_KEY, "")) {
+                "Unable to delete keybox"
+            }
+            checkJob?.cancel()
+            ui.checking = false
+            KeyboxInspector.clearReport(requireContext())
+            KeyboxMonitor.sync(requireContext())
+            stopGmsFamily()
+            toast(getString(R.string.ts_keybox_deleted))
+            refreshStatus()
+        } catch (e: Exception) {
+            toast(getString(R.string.ts_failed, e.message ?: ""))
+        }
     }
 
     // ---- Status check ----------------------------------------------------------------------
