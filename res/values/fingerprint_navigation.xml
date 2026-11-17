@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fingerprint_navigation_title">Fingerprint swipe navigation</string>
+    <string name="fingerprint_navigation_summary">Swipe on the fingerprint sensor to move up or down. Applies to all users. Fingerprint unlocking is unchanged.</string>
+</resources>
