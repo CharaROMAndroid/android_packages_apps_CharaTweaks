@@ -23,6 +23,8 @@ import android.content.res.Resources;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.UserHandle;
+import android.os.SystemProperties;
+import android.os.UserManager;
 import android.provider.Settings;
 import android.view.View;
 
@@ -56,6 +58,15 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
     private static final String KEY_GMS_CERT_SPOOF = "pi_gms_cert_chain";
     private static final String KEY_THREE_FINGERS_SWIPE = "three_fingers_swipe";
 
+    private static final String FP_NAV_KEY = "fingerprint_navigation";
+    private static final String FP_NAV_PROP =
+            "persist.sys.chararom.fp_nav";
+
+    private static boolean supportsFingerprintNavigation() {
+        return SystemProperties.getBoolean(
+                "ro.vendor.fingerprint.navigation_toggle", false);
+    }
+
     private Preference mPocketJudge;
     private ListPreference mThreeFingersSwipeAction;
 
@@ -67,6 +78,15 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
 
         final PreferenceScreen prefScreen = getPreferenceScreen();
         final Resources res = getResources();
+
+        SwitchPreferenceCompat fpNav = findPreference(FP_NAV_KEY);
+        if (!supportsFingerprintNavigation()) {
+            prefScreen.removePreference(fpNav);
+        } else {
+            fpNav.setChecked(SystemProperties.getBoolean(FP_NAV_PROP, false));
+            fpNav.setEnabled(getContext().getSystemService(UserManager.class).isAdminUser());
+            fpNav.setOnPreferenceChangeListener(this);
+        }
 
         mPocketJudge = (Preference) prefScreen.findPreference(POCKET_JUDGE);
         boolean mPocketJudgeSupported = res.getBoolean(
@@ -125,6 +145,19 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
 
     @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
+        if (FP_NAV_KEY.equals(preference.getKey())) {
+            if (!supportsFingerprintNavigation()
+                    || !getContext().getSystemService(UserManager.class).isAdminUser()) {
+                return false;
+            }
+            try {
+                SystemProperties.set(FP_NAV_PROP, Boolean.TRUE.equals(newValue) ? "true" : "false");
+                return true;
+            } catch (RuntimeException e) {
+                // Do not claim the setting changed if property service rejected it.
+                return false;
+            }
+        }
         if (preference == mThreeFingersSwipeAction) {
             return handleListChange((ListPreference) preference, newValue,
                     LineageSettings.System.KEY_THREE_FINGERS_SWIPE_ACTION);
@@ -164,6 +197,9 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
                     if (!mPocketJudgeSupported)
                         keys.add(POCKET_JUDGE);
 
+                    if (!supportsFingerprintNavigation()) {
+                        keys.add(FP_NAV_KEY);
+                    }
                     return keys;
                 }
             };
