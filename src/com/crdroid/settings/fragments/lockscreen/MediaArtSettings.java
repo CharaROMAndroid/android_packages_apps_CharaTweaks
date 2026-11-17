@@ -15,6 +15,8 @@
  */
 package com.crdroid.settings.fragments.lockscreen;
 
+import static android.view.CrossWindowBlurListeners.CROSS_WINDOW_BLUR_SUPPORTED;
+
 import android.content.Context;
 import android.content.ContentResolver;
 import android.os.Bundle;
@@ -38,6 +40,25 @@ public class MediaArtSettings extends SettingsPreferenceFragment {
         super.onCreate(savedInstanceState);
 
         addPreferencesFromResource(R.xml.media_art_settings);
+        if (!CROSS_WINDOW_BLUR_SUPPORTED) {
+            getPreferenceScreen().removePreference(findPreference("ls_media_art_blur_level"));
+            ListPreference filter = findPreference("ls_media_art_filter");
+            CharSequence[] entries = filter.getEntries();
+            CharSequence[] values = filter.getEntryValues();
+            java.util.ArrayList<CharSequence> supportedEntries = new java.util.ArrayList<>();
+            java.util.ArrayList<CharSequence> supportedValues = new java.util.ArrayList<>();
+            for (int i = 0; i < values.length; i++) {
+                if (!"1".contentEquals(values[i]) && !"6".contentEquals(values[i])) {
+                    supportedEntries.add(entries[i]);
+                    supportedValues.add(values[i]);
+                }
+            }
+            filter.setEntries(supportedEntries.toArray(new CharSequence[0]));
+            filter.setEntryValues(supportedValues.toArray(new CharSequence[0]));
+            if ("1".equals(filter.getValue()) || "6".equals(filter.getValue())) {
+                filter.setValue("0");
+            }
+        }
     }
 
     public static void reset(Context context) {
