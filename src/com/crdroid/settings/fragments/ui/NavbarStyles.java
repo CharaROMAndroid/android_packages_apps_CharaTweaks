@@ -38,6 +38,8 @@ import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
 import com.android.internal.util.crdroid.ThemeUtils;
 
+import com.google.android.material.appbar.AppBarLayout;
+
 import java.lang.ref.WeakReference;
 import java.util.List;
 
@@ -67,6 +69,17 @@ public class NavbarStyles extends SettingsPreferenceFragment {
         mRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 2));
         mRecyclerView.setAdapter(new Adapter(requireContext(), mPkgs, mThemeUtils, mCategory, mRecyclerView));
         return view;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        // A compact toolbar leaves more room for the preview grid.
+        AppBarLayout appBar = requireActivity().findViewById(R.id.app_bar);
+        if (appBar != null) {
+            appBar.setExpanded(false, false);
+            mRecyclerView.setNestedScrollingEnabled(false);
+        }
     }
 
     @Override
@@ -121,13 +134,15 @@ public class NavbarStyles extends SettingsPreferenceFragment {
 
             String pkg = mPkgs.get(position);
 
-            holder.image1.setBackgroundDrawable(getDrawable(context, pkg, "ic_sysbar_back"));
-            holder.image2.setBackgroundDrawable(getDrawable(context, pkg, "ic_sysbar_home"));
-            holder.image3.setBackgroundDrawable(getDrawable(context, pkg, "ic_sysbar_recent"));
+            holder.image1.setImageDrawable(getDrawable(context, pkg, "ic_sysbar_back"));
+            holder.image2.setImageDrawable(getDrawable(context, pkg, "ic_sysbar_home"));
+            holder.image3.setImageDrawable(getDrawable(context, pkg, "ic_sysbar_recent"));
 
             String label = getLabel(context, pkg);
             holder.name.setText("com.android.launcher3".equals(pkg) ? "Default" : label);
-            holder.itemView.setActivated(pkg.equals(mSelectedPkg));
+            boolean selected = pkg.equals(mSelectedPkg);
+            holder.itemView.setActivated(selected);
+            holder.itemView.setSelected(selected);
 
             holder.itemView.setOnClickListener(view -> {
                 if (!pkg.equals(mSelectedPkg)) {
