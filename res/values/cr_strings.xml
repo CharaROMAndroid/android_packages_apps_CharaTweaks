@@ -95,7 +95,7 @@
     <string name="crdroid_source_title">GitHub</string>
     <string name="crdroid_source_summary">We love open source, check us out</string>
     <string name="crdroid_telegram_title">CharaROM community</string>
-    <string name="crdroid_telegram_summary">We are on telegram. Join us!</string>
+    <string name="crdroid_telegram_summary">We are on Telegram. Join us!</string>
     <string name="crdroid_telegram_channel_title">Updates channel</string>
     <string name="crdroid_telegram_channel_summary">Get notified of new builds on Telegram</string>
     <string name="crdroid_website_title">Official website</string>
@@ -104,9 +104,9 @@
     <string name="crdroid_translate_summary">Help with localisation of the upstream ROM in your language!</string>
 
     <!-- CharaROM Sites -->
-    <string name="chara_blog_title" translatable="false">Chara\'s Blog</string>
-    <string name="chara_blog_summary">Visit Chara\'s Blog, to learn more about CharaROM</string>
-    <string name="chararom_team_title" translatable="false">Meet the CharaROM Team</string>
+    <string name="chara_blog_title" translatable="false">Chara\'s blog</string>
+    <string name="chara_blog_summary">Visit Chara\'s blog to learn more about CharaROM</string>
+    <string name="chararom_team_title" translatable="false">Meet the CharaROM team</string>
     <string name="chararom_team_summary">Learn more about the team behind CharaROM</string>
 
     <!-- Support crDroid -->
@@ -379,7 +379,7 @@ A small donation helps keep this project, and crDroid, alive and improving. You 
 
     <!-- Bluetooth status -->
     <string name="bluetooth_battery_title">Bluetooth battery status</string>
-    <string name="bluetooth_battery_summary">Display battery status for the connected bluetooth device, if available</string>
+    <string name="bluetooth_battery_summary">Display battery status for the connected Bluetooth device, if available</string>
 
     <!-- Title for the Bluetooth device details preference that chooses which audio codec a paired device is played with. [CHAR LIMIT=40] -->
     <string name="bluetooth_details_audio_codec_title">Audio codec</string>
@@ -591,7 +591,7 @@ A small donation helps keep this project, and crDroid, alive and improving. You 
     <string name="status_bar_clock_summary">Customize clock &amp; date</string>
     <string name="status_bar_clock_seconds_title">Clock seconds</string>
     <string name="status_bar_clock_seconds_summary">Display seconds next to clock in status bar</string>
-    <string name="status_bar_clock_position_title">Clock style</string>
+    <string name="status_bar_clock_position_title">Clock position</string>
     <string name="status_bar_clock_position_right">Right</string>
     <string name="status_bar_clock_position_left">Left</string>
     <string name="status_bar_clock_position_center">Center</string>
@@ -1198,8 +1198,8 @@ A small donation helps keep this project, and crDroid, alive and improving. You 
     <string name="qs_columns_landscape_title">Columns (landscape)</string>
     <string name="qs_rows_portrait_title">Rows (portrait)</string>
     <string name="qs_rows_landscape_title">Rows (landscape)</string>
-    <string name="qqs_rows_portrait_title">Quick QS Rows (portrait)</string>
-    <string name="qqs_rows_landscape_title">Quick QS Rows (landscape)</string>
+    <string name="qqs_rows_portrait_title">Quick QS rows (portrait)</string>
+    <string name="qqs_rows_landscape_title">Quick QS rows (landscape)</string>
 
     <!-- Statusbar Clock background chip -->
     <string name="statusbar_clock_chip_title">Clock background chip</string>
@@ -1389,8 +1389,8 @@ A small donation helps keep this project, and crDroid, alive and improving. You 
     <string name="qs_header_file_select_title">Select image</string>
     <string name="qs_header_file_select_summary">Select custom image</string>
     <string name="qs_header_needs_gallery">You must install a gallery app!</string>
-    <string name="qs_header_offset_title">Header image offset</string>
-    <string name="qs_header_offset_summary">Adjust the image header size</string>
+    <string name="qs_header_offset_title">Header image height</string>
+    <string name="qs_header_offset_summary">Adjust the height of the header image</string>
     <string name="qs_header_file_failed">Couldn\'t load the selected image</string>
 
     <!-- Label for a numbered SIM card.  [CHAR LIMIT=40] -->
@@ -1766,7 +1766,7 @@ A small donation helps keep this project, and crDroid, alive and improving. You 
     <string name="dynamic_bar_event_bluetooth_summary">Device connection status</string>
     <string name="dynamic_bar_event_hotspot">Hotspot</string>
     <string name="dynamic_bar_event_hotspot_summary">Mobile hotspot active indicator</string>
-    <string name="dynamic_bar_event_ringer">Ringer Mode</string>
+    <string name="dynamic_bar_event_ringer">Ringer mode</string>
     <string name="dynamic_bar_event_ringer_summary">Silent, vibrate, and ring mode changes</string>
     <string name="dynamic_bar_event_vpn">VPN</string>
     <string name="dynamic_bar_event_vpn_summary">Active VPN connection indicator</string>

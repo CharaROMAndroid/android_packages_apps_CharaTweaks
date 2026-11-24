@@ -55,6 +55,7 @@
 
     <com.crdroid.settings.preferences.SystemSettingSeekBarPreference
         android:key="status_bar_custom_header_height"
+        settings:units="dp"
         android:title="@string/qs_header_offset_title"
         android:summary="@string/qs_header_offset_summary"
         android:max="200"
