@@ -50,6 +50,8 @@ public class CustomClockPreview extends SettingsPreferenceFragment {
 
     private static final String KEY_CLOCK_PREVIEW = "clock_preview";
 
+    private PickerClockPreferences pickerClocks;
+
     private ViewPager viewPager;
     private ClockPagerAdapter pagerAdapter;
     private ExtendedFloatingActionButton applyFab;
@@ -71,6 +73,7 @@ public class CustomClockPreview extends SettingsPreferenceFragment {
         getActivity().setTitle(getString(R.string.lockscreen_custom_clock_style_title));
 
         addPreferencesFromResource(R.xml.lockscreen_clock_preview_settings);
+        pickerClocks = new PickerClockPreferences(this);
     }
 
     @Override
@@ -155,7 +158,7 @@ public class CustomClockPreview extends SettingsPreferenceFragment {
         updateClockName(mClockPosition);
     }
 
-    private void syncWithAppliedClock() {
+    void syncWithAppliedClock() {
         if (viewPager == null) return;
         int applied = Settings.Secure.getIntForUser(getContext().getContentResolver(),
                 Settings.Secure.LOCK_SCREEN_CUSTOM_CLOCK_STYLE, 0, UserHandle.USER_CURRENT);
@@ -221,7 +224,17 @@ public class CustomClockPreview extends SettingsPreferenceFragment {
     public void onResume() {
         super.onResume();
         syncWithAppliedClock();
+        if (pickerClocks != null) pickerClocks.refresh();
         updateClockName(mClockPosition);
+    }
+
+    @Override
+    public void onDestroy() {
+        if (pickerClocks != null) {
+            pickerClocks.close();
+            pickerClocks = null;
+        }
+        super.onDestroy();
     }
 
     @Override

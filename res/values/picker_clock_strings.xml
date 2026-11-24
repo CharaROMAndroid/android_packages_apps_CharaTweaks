@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picker_clock_color_red">Red</string>
+    <string name="picker_clock_color_orange">Orange</string>
+    <string name="picker_clock_color_yellow">Yellow</string>
+    <string name="picker_clock_color_green">Green</string>
+    <string name="picker_clock_color_blue">Blue</string>
+    <string name="picker_clock_color_indigo">Indigo</string>
+    <string name="picker_clock_color_violet">Violet</string>
+    <string name="picker_clock_color_gray">Grey</string>
+    <string name="picker_clock_color_teal">Teal</string>
+    <string name="picker_clock_category">System clocks</string>
+    <string name="picker_clock_face">Clock face</string>
+    <string name="picker_clock_face_loading">Loading clock faces…</string>
+    <string name="picker_clock_presets">Font presets</string>
+    <string name="picker_clock_preset">Group %1$d, preset %2$d</string>
+    <string name="picker_clock_color">Clock color</string>
+    <string name="picker_clock_tone">Color tone</string>
+    <string name="picker_clock_default_color">Wallpaper colors</string>
+    <string name="picker_clock_custom_category">Custom clocks</string>
+    <string name="picker_clock_help">System clock faces use their own colors and font presets. Apply a custom clock below to use its font, color and layout options instead.</string>
+    <string name="picker_clock_unavailable">Clock faces could not be loaded</string>
+    <string name="picker_clock_current_custom">Custom clock active</string>
+</resources>
