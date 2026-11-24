@@ -2178,5 +2178,9 @@ A small donation helps keep this project, and crDroid, alive and improving. You 
     <string name="app_list_hiding_invalid">The stored app list hiding setting is invalid or too large, so changes are disabled to avoid overwriting it.</string>
     <string name="app_list_hiding_write_failed">Could not save the change. Nothing was modified.</string>
     <string name="app_list_hiding_footer">This restricts what the selected app can discover about other non-system apps. It does not hide the app from the launcher and does not hide it globally. System apps and the app itself stay visible. If several packages share a user ID with the selected app, all of them get the same restriction. Applies to the current user only.</string>
+    <!-- The drill, restored from crDroid -->
+    <string name="drill_title">The drill</string>
+    <string name="drill_summary">Found a bug? Ran into an issue?</string>
+    <string name="drill_image_description">Logcat or GTFO</string>
 </resources>
 

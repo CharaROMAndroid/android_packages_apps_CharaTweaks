@@ -105,4 +105,11 @@
         settings:controller="com.android.settings.system.SystemUpdatePreferenceController">
         <intent android:action="android.settings.SYSTEM_UPDATE_SETTINGS" />
     </Preference>
+    <!-- Restored crDroid drill -->
+    <Preference
+        android:key="crdroid_drill"
+        android:icon="@drawable/ic_drill"
+        android:title="@string/drill_title"
+        android:summary="@string/drill_summary"
+        android:fragment="com.crdroid.settings.fragments.about.Drill" />
 </PreferenceScreen>
