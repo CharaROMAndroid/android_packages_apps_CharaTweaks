@@ -137,6 +137,12 @@ public class MonetSettings extends DashboardFragment implements
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Keep the localized palette guidance together instead of repeating
+        // it under every chroma and tone slider.
+        Preference paletteHelp = findPreference("monet_palette_help");
+        paletteHelp.setSummary(getText(R.string.monet_palette_chroma_summary) + "\n\n"
+                + getText(R.string.monet_palette_value_summary));
+
         mThemeStylePref = findPreference(PREF_THEME_STYLE);
         mColorSourcePref = findPreference(PREF_COLOR_SOURCE);
         mAccentColorPref = findPreference(PREF_ACCENT_COLOR);
