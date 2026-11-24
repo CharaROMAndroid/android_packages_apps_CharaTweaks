@@ -80,6 +80,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
     private LineageSystemSettingListPreference mStatusBarClock;
     private LineageSystemSettingListPreference mQuickPulldown;
 
+    private SystemSettingListPreference mCarrierDisplay;
     private Preference mCustomCarrierTextPref;
     private String mCustomCarrierText;
 
@@ -135,12 +136,34 @@ public class StatusBar extends SettingsPreferenceFragment implements
             prefScreen.removePreferenceRecursively(SIGNAL_ICONS);
         } else {
             mCustomCarrierTextPref = findPreference(CUSTOM_CARRIER_LABEL);
+            mCarrierDisplay = findPreference(CARRIER_NAME);
+            mCarrierDisplay.setOnPreferenceChangeListener(this);
             updateCustomCarrierTextSummary();
+            updateCustomCarrierTextEnabled(mCarrierDisplay.getIntValue(1));
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateCustomCarrierTextEnabled(Settings.System.getIntForUser(
+                requireContext().getContentResolver(),
+                CARRIER_NAME, 1, UserHandle.USER_CURRENT));
+        updateCustomCarrierTextSummary();
+    }
+
+    private void updateCustomCarrierTextEnabled(int mode) {
+        if (mCustomCarrierTextPref != null) {
+            mCustomCarrierTextPref.setEnabled(mode >= 1 && mode <= 3);
         }
     }
 
     @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
+        if (preference == mCarrierDisplay) {
+            updateCustomCarrierTextEnabled(Integer.parseInt((String) newValue));
+            return true;
+        }
         if (preference == mQuickPulldown) {
             int value = Integer.parseInt((String) newValue);
             updateQuickPulldownSummary(value);
