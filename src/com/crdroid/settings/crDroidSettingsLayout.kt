@@ -20,11 +20,22 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.ArrayAdapter
+import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.SearchView
+import android.widget.TextView
 
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.Preference
+import androidx.preference.PreferenceGroup
+import androidx.preference.PreferenceGroupAdapter
+import androidx.preference.PreferenceScreen
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
@@ -171,17 +182,224 @@ class crDroidSettingsLayout : SettingsPreferenceFragment() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        menu.add(0, MENU_SEARCH, 0, R.string.charatweaks_search_this_page)
+            .setIcon(android.R.drawable.ic_menu_search)
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         menu.add(0, MENU_RESET, 0, R.string.reset_settings_title)
             .setIcon(R.drawable.ic_reset)
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == MENU_SEARCH) {
+            if (!childFragmentManager.isStateSaved
+                && childFragmentManager.findFragmentByTag(SEARCH_DIALOG_TAG) == null) {
+                PageSearchDialog().apply {
+                    arguments = Bundle().apply {
+                        putInt(ADAPTER_POSITION_ARG, pager?.currentItem ?: 0)
+                    }
+                }.show(childFragmentManager, SEARCH_DIALOG_TAG)
+            }
+            return true
+        }
         if (item.itemId == MENU_RESET) {
             showResetAllDialog(requireContext())
             return true
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    private fun searchPage(position: Int): SettingsPreferenceFragment? {
+        if (pager?.currentItem != position) return null
+        return childFragmentManager.fragments
+            .filterIsInstance<SettingsPreferenceFragment>()
+            .firstOrNull {
+                it.arguments?.getInt(ADAPTER_POSITION_ARG, -1) == position
+                    && it.view != null
+            }
+    }
+
+    // Walk the live tree, not XML or an independent index. The adapter position also excludes
+    // collapsed children and rows that cannot currently be reached on this page.
+    private fun searchablePreferences(page: SettingsPreferenceFragment): List<Preference> {
+        val root = page.preferenceScreen ?: return emptyList()
+        val adapter = page.listView?.adapter as? PreferenceGroupAdapter ?: return emptyList()
+        val result = mutableListOf<Preference>()
+        fun visit(group: PreferenceGroup) {
+            for (index in 0 until group.preferenceCount) {
+                val preference = group.getPreference(index)
+                if (!preference.isVisible) continue
+                if (preference is PreferenceGroup && preference !is PreferenceScreen) {
+                    // Categories report disabled even when their children are enabled.
+                    visit(preference)
+                } else if (preference.isEnabled && preference.isSelectable
+                    && !preference.title.isNullOrBlank()
+                    && adapter.getPreferenceAdapterPosition(preference) != RecyclerView.NO_POSITION) {
+                    result.add(preference)
+                }
+                // A nested PreferenceScreen is a destination row, not part of this page's tree.
+            }
+        }
+        visit(root)
+        return result
+    }
+
+    class PageSearchDialog : DialogFragment() {
+        private var query = ""
+        private var searchView: SearchView? = null
+        private var resultsView: ListView? = null
+        private var resultsAdapter: ArrayAdapter<Preference>? = null
+        private var observedAdapter: RecyclerView.Adapter<*>? = null
+        private val results = mutableListOf<Preference>()
+        private val refresh = Runnable { refreshResults() }
+        private val observer = object : RecyclerView.AdapterDataObserver() {
+            override fun onChanged() = scheduleRefresh()
+            override fun onItemRangeChanged(start: Int, count: Int) = scheduleRefresh()
+            override fun onItemRangeChanged(start: Int, count: Int, payload: Any?) =
+                scheduleRefresh()
+            override fun onItemRangeInserted(start: Int, count: Int) = scheduleRefresh()
+            override fun onItemRangeRemoved(start: Int, count: Int) = scheduleRefresh()
+            override fun onItemRangeMoved(from: Int, to: Int, count: Int) = scheduleRefresh()
+        }
+
+        private fun page(): SettingsPreferenceFragment? =
+            (parentFragment as? crDroidSettingsLayout)?.searchPage(
+                requireArguments().getInt(ADAPTER_POSITION_ARG))
+
+        override fun onCreateDialog(savedInstanceState: Bundle?): android.app.Dialog {
+            query = savedInstanceState?.getString(QUERY_STATE).orEmpty()
+            val context = requireContext()
+            val content = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+            }
+            val search = SearchView(context).apply {
+                isIconified = false
+                queryHint = getString(R.string.charatweaks_search_this_page)
+                setQuery(query, false)
+            }
+            searchView = search
+            content.addView(search)
+            val empty = TextView(context).apply {
+                setText(R.string.charatweaks_search_no_results)
+                gravity = android.view.Gravity.CENTER
+                val padding = (24 * resources.displayMetrics.density).toInt()
+                setPadding(padding, padding, padding, padding)
+            }
+            content.addView(empty)
+            val list = ListView(context)
+            resultsView = list
+            resultsAdapter = object : ArrayAdapter<Preference>(
+                context, android.R.layout.simple_list_item_2, android.R.id.text1, results
+            ) {
+                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                    val row = super.getView(position, convertView, parent)
+                    val preference = getItem(position)!!
+                    row.findViewById<TextView>(android.R.id.text1).text = preference.title
+                    row.findViewById<TextView>(android.R.id.text2).apply {
+                        text = preference.summary
+                        visibility = if (text.isNullOrBlank()) View.GONE else View.VISIBLE
+                    }
+                    return row
+                }
+            }
+            list.adapter = resultsAdapter
+            list.emptyView = empty
+            // Bound the result list on small/landscape displays; the dialog handles the IME.
+            content.addView(list, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                minOf((320 * resources.displayMetrics.density).toInt(),
+                    resources.displayMetrics.heightPixels / 3)))
+            list.setOnItemClickListener { _, _, position, _ ->
+                val preference = results.getOrNull(position) ?: return@setOnItemClickListener
+                val host = parentFragment as? crDroidSettingsLayout
+                    ?: return@setOnItemClickListener
+                val page = page() ?: return@setOnItemClickListener
+                // Availability can change while the dialog is open. Never activate a setting
+                // from the result list, or navigate to a stale/disabled/hidden row.
+                if (host.searchablePreferences(page).none { it === preference }) {
+                    refreshResults()
+                    return@setOnItemClickListener
+                }
+                dismiss()
+                page.scrollToPreference(preference)
+                val recycler = page.listView
+                recycler?.post {
+                    val adapter = recycler.adapter as? PreferenceGroupAdapter
+                    val rowPosition = adapter?.getPreferenceAdapterPosition(preference)
+                        ?: RecyclerView.NO_POSITION
+                    if (rowPosition != RecyclerView.NO_POSITION) {
+                        recycler.findViewHolderForAdapterPosition(rowPosition)?.itemView
+                            ?.performAccessibilityAction(
+                                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+                    }
+                }
+            }
+            search.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextChange(newText: String): Boolean {
+                    query = newText
+                    refreshResults()
+                    return true
+                }
+
+                override fun onQueryTextSubmit(text: String): Boolean {
+                    search.clearFocus()
+                    return true
+                }
+            })
+            return AlertDialog.Builder(context)
+                .setTitle(R.string.charatweaks_search_this_page)
+                .setView(content)
+                .setNegativeButton(R.string.cancel, null)
+                .create()
+        }
+
+        override fun onResume() {
+            super.onResume()
+            // The pager and its restored child preference views are ready by this point.
+            scheduleRefresh()
+        }
+
+        private fun scheduleRefresh() {
+            resultsView?.removeCallbacks(refresh)
+            resultsView?.post(refresh)
+        }
+
+        private fun refreshResults() {
+            val page = page()
+            val adapter = page?.listView?.adapter
+            if (observedAdapter !== adapter) {
+                observedAdapter?.unregisterAdapterDataObserver(observer)
+                observedAdapter = adapter
+                adapter?.registerAdapterDataObserver(observer)
+            }
+            val host = parentFragment as? crDroidSettingsLayout
+            val terms = query.trim().split(Regex("""\s+""")).filter { it.isNotEmpty() }
+            results.clear()
+            if (page != null && host != null) {
+                results.addAll(host.searchablePreferences(page).filter { preference ->
+                    val text = "${preference.title?.toString().orEmpty()} ${preference.summary?.toString().orEmpty()}"
+                    terms.all { text.contains(it, ignoreCase = true) }
+                })
+            }
+            resultsAdapter?.notifyDataSetChanged()
+        }
+
+        override fun onSaveInstanceState(outState: Bundle) {
+            outState.putString(QUERY_STATE, query)
+            super.onSaveInstanceState(outState)
+        }
+
+        override fun onDestroyView() {
+            observedAdapter?.unregisterAdapterDataObserver(observer)
+            observedAdapter = null
+            resultsView?.removeCallbacks(refresh)
+            searchView?.setOnQueryTextListener(null)
+            searchView = null
+            resultsView = null
+            resultsAdapter = null
+            results.clear()
+            super.onDestroyView()
+        }
     }
 
     private fun showResetAllDialog(context: Context) {
@@ -217,6 +435,9 @@ class crDroidSettingsLayout : SettingsPreferenceFragment() {
 
     companion object {
         private const val MENU_RESET = Menu.FIRST
+        private const val MENU_SEARCH = Menu.FIRST + 1
+        private const val SEARCH_DIALOG_TAG = "charatweaks_page_search"
+        private const val QUERY_STATE = "page_search_query"
 
         private val TAB_TITLES = intArrayOf(
             R.string.statusbar_title,

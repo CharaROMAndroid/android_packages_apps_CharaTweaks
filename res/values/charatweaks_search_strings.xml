@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="charatweaks_search_this_page">Search this page</string>
+    <string name="charatweaks_search_no_results">No matching settings on this page</string>
+</resources>
