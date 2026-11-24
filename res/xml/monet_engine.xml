@@ -91,13 +91,18 @@
         android:summary="@string/monet_engine_tint_background_summary"
         android:defaultValue="false" />
 
+    <Preference
+        android:key="monet_palette_help"
+        android:selectable="false"
+        android:persistent="false"
+        settings:searchable="false" />
+
     <!-- Per-palette controls. 100% is the unmodified Monet palette.
          Ranges must match MonetSettings (CHROMA_* / VALUE_* constants). -->
     <PreferenceCategory android:title="@string/monet_palette_primary">
         <com.crdroid.settings.preferences.CustomSeekBarPreference
             android:key="monet_primary_chroma"
             android:title="@string/monet_primary_chroma"
-            android:summary="@string/monet_palette_chroma_summary"
             android:defaultValue="100"
             android:max="600"
             settings:min="0"
@@ -106,7 +111,6 @@
         <com.crdroid.settings.preferences.CustomSeekBarPreference
             android:key="monet_primary_value"
             android:title="@string/monet_primary_value"
-            android:summary="@string/monet_palette_value_summary"
             android:defaultValue="100"
             android:max="150"
             settings:min="50"
@@ -118,7 +122,6 @@
         <com.crdroid.settings.preferences.CustomSeekBarPreference
             android:key="monet_secondary_chroma"
             android:title="@string/monet_secondary_chroma"
-            android:summary="@string/monet_palette_chroma_summary"
             android:defaultValue="100"
             android:max="600"
             settings:min="0"
@@ -127,7 +130,6 @@
         <com.crdroid.settings.preferences.CustomSeekBarPreference
             android:key="monet_secondary_value"
             android:title="@string/monet_secondary_value"
-            android:summary="@string/monet_palette_value_summary"
             android:defaultValue="100"
             android:max="150"
             settings:min="50"
@@ -139,7 +141,6 @@
         <com.crdroid.settings.preferences.CustomSeekBarPreference
             android:key="monet_tertiary_chroma"
             android:title="@string/monet_tertiary_chroma"
-            android:summary="@string/monet_palette_chroma_summary"
             android:defaultValue="100"
             android:max="600"
             settings:min="0"
@@ -148,7 +149,6 @@
         <com.crdroid.settings.preferences.CustomSeekBarPreference
             android:key="monet_tertiary_value"
             android:title="@string/monet_tertiary_value"
-            android:summary="@string/monet_palette_value_summary"
             android:defaultValue="100"
             android:max="150"
             settings:min="50"
@@ -160,7 +160,6 @@
         <com.crdroid.settings.preferences.CustomSeekBarPreference
             android:key="monet_neutral_chroma"
             android:title="@string/monet_neutral_chroma"
-            android:summary="@string/monet_palette_chroma_summary"
             android:defaultValue="100"
             android:max="600"
             settings:min="0"
@@ -169,7 +168,6 @@
         <com.crdroid.settings.preferences.CustomSeekBarPreference
             android:key="monet_neutral_value"
             android:title="@string/monet_neutral_value"
-            android:summary="@string/monet_palette_value_summary"
             android:defaultValue="100"
             android:max="150"
             settings:min="50"
