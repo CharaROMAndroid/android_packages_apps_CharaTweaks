@@ -8,16 +8,16 @@
     xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
     android:title="@string/edge_light_title">
 
+    <lineageos.preference.SystemSettingMainSwitchPreference
+        android:key="edge_light_enabled"
+        android:title="@string/enable" />
+
     <com.android.settingslib.widget.LayoutPreference
         android:key="edge_light_preview"
         android:layout="@layout/edge_light_preview"
         android:selectable="false"
         app:allowDividerBelow="false"
         settings:searchable="false" />
-
-    <lineageos.preference.SystemSettingMainSwitchPreference
-        android:key="edge_light_enabled"
-        android:title="@string/enable" />
 
     <com.crdroid.settings.preferences.SystemSettingSeekBarPreference
         android:key="edge_light_pulse_count"
