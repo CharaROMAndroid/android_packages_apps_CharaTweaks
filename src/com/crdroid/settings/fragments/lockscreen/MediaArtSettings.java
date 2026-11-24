@@ -35,11 +35,29 @@ import com.android.settings.SettingsPreferenceFragment;
 
 public class MediaArtSettings extends SettingsPreferenceFragment {
 
+    private Preference mBlurLevel;
+
+    private void updateBlurVisibility(String filter) {
+        if (mBlurLevel != null) {
+            mBlurLevel.setVisible(CROSS_WINDOW_BLUR_SUPPORTED
+                    && ("1".equals(filter) || "6".equals(filter)));
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateBlurVisibility(Integer.toString(Settings.System.getIntForUser(
+                requireContext().getContentResolver(),
+                Settings.System.LS_MEDIA_ART_FILTER, 0, UserHandle.USER_CURRENT)));
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         addPreferencesFromResource(R.xml.media_art_settings);
+        mBlurLevel = findPreference("ls_media_art_blur_level");
         if (!CROSS_WINDOW_BLUR_SUPPORTED) {
             getPreferenceScreen().removePreference(findPreference("ls_media_art_blur_level"));
             ListPreference filter = findPreference("ls_media_art_filter");
@@ -59,6 +77,12 @@ public class MediaArtSettings extends SettingsPreferenceFragment {
                 filter.setValue("0");
             }
         }
+        ListPreference filter = findPreference("ls_media_art_filter");
+        updateBlurVisibility(filter.getValue());
+        filter.setOnPreferenceChangeListener((preference, newValue) -> {
+            updateBlurVisibility((String) newValue);
+            return true;
+        });
     }
 
     public static void reset(Context context) {
