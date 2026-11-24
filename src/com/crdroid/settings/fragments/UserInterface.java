@@ -69,7 +69,7 @@ public class UserInterface extends SettingsPreferenceFragment implements
 
         if (TextUtils.isEmpty(displayCutout)) {
             mShowCutoutForce = (Preference) findPreference(KEY_FORCE_FULL_SCREEN);
-            prefScreen.removePreference(mShowCutoutForce);
+            mShowCutoutForce.getParent().removePreference(mShowCutoutForce);
         }
     }
 

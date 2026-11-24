@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ct_group_ambient">Ambient display and lighting</string>
+    <string name="ct_group_appearance">Colours, fonts and themes</string>
+    <string name="ct_group_animations">Boot and charging animations</string>
+    <string name="ct_group_display">Display effects and app layout</string>
+    <string name="ct_group_notification_behaviour">Notification behaviour</string>
+</resources>
