@@ -23,17 +23,11 @@
         android:title="@string/doze_title"
         android:summary="@string/doze_summary" />
 
-    <com.crdroid.settings.preferences.SecureSettingSwitchPreference
-        android:key="doze_always_on"
-        android:title="@string/doze_always_on_title2"
-        android:summary="@string/doze_always_on_summary_long" />
-
     <Preference
         android:key="always_on_display_schedule"
         android:title="@string/always_on_display_schedule_title"
         android:summary="@string/always_on_display_schedule_summary"
-        android:fragment="com.crdroid.settings.fragments.ui.doze.AODSchedule"
-        android:dependency="doze_always_on" />
+        android:fragment="com.crdroid.settings.fragments.ui.doze.AODSchedule" />
 
     <com.crdroid.settings.preferences.SecureSettingSwitchPreference
         android:key="doze_on_charge"

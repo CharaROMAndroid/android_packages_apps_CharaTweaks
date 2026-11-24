@@ -295,6 +295,10 @@ public class StatusBar extends SettingsPreferenceFragment implements
                 public List<String> getNonIndexableKeys(Context context) {
                     List<String> keys = super.getNonIndexableKeys(context);
 
+                    if (!context.getResources().getBoolean(
+                            org.lineageos.platform.internal.R.bool.config_dt2sGestureAvailable)) {
+                        keys.add("double_tap_sleep_gesture");
+                    }
                     if (!TelephonyUtils.isVoiceCapable(context)) {
                         keys.add(CARRIER_NAME);
                         keys.add(CUSTOM_CARRIER_LABEL);

@@ -213,7 +213,8 @@
             android:icon="@drawable/ic_double_tap"
             android:title="@string/statusbar_doubletap_sleep_title"
             android:summary="@string/statusbar_doubletap_sleep_summary"
-            android:defaultValue="true" />
+            android:defaultValue="true"
+            settings:requiresConfig="@*lineageos.platform:bool/config_dt2sGestureAvailable" />
 
         <com.crdroid.settings.preferences.SystemSettingSwitchPreference
             android:key="status_bar_brightness_control"

@@ -56,7 +56,6 @@ public class DozeSettings extends SettingsPreferenceFragment implements
     public static final String TAG = "DozeSettings";
 
     private static final String KEY_DOZE_ENABLED = "doze_enabled";
-    private static final String KEY_DOZE_ALWAYS_ON = "doze_always_on";
     private static final String KEY_DOZE_ALWAYS_ON_SCHEDULE = "always_on_display_schedule";
 
     private static final String CATEG_DOZE_SENSOR = "doze_sensor";
@@ -69,7 +68,6 @@ public class DozeSettings extends SettingsPreferenceFragment implements
     private static final String KEY_DOZE_GESTURE_VIBRATE = "doze_gesture_vibrate";
 
     private SwitchPreferenceCompat mDozeEnabledPreference;
-    private SwitchPreferenceCompat mDozeAlwaysOnPreference;
     private SwitchPreferenceCompat mTiltPreference;
     private SwitchPreferenceCompat mPickUpPreference;
     private SwitchPreferenceCompat mHandwavePreference;
@@ -95,7 +93,6 @@ public class DozeSettings extends SettingsPreferenceFragment implements
         mDozeEnabledPreference = (SwitchPreferenceCompat) findPreference(KEY_DOZE_ENABLED);
         mDozeEnabledPreference.setChecked(Utils.isDozeEnabled(context));
 
-        mDozeAlwaysOnPreference = (SwitchPreferenceCompat) findPreference(KEY_DOZE_ALWAYS_ON);
         mDozeAlwaysOnSchedulePreference = findPreference(KEY_DOZE_ALWAYS_ON_SCHEDULE);
 
         mTiltPreference = (SwitchPreferenceCompat) findPreference(KEY_DOZE_TILT_GESTURE);
@@ -132,13 +129,19 @@ public class DozeSettings extends SettingsPreferenceFragment implements
             checkService(context);
         }
 
-        // Hides always on toggle if device doesn't support it (based on config_dozeAlwaysOnDisplayAvailable overlay)
         if (!Utils.isDozeAlwaysOnAvailable(context)) {
-            getPreferenceScreen().removePreference(mDozeAlwaysOnPreference);
             getPreferenceScreen().removePreference(mDozeAlwaysOnSchedulePreference);
-        } else {
-            mDozeAlwaysOnPreference.setChecked(Utils.isDozeAlwaysOnEnabled(context));
-            mDozeAlwaysOnPreference.setOnPreferenceChangeListener(this);
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Always-on display is owned by Display. Refresh its dependents after returning.
+        mDozeAlwaysOnSchedulePreference.setEnabled(
+                Utils.isDozeAlwaysOnEnabled(getContext()));
+        if (findPreference(CATEG_DOZE_SENSOR) != null) {
+            checkService(getContext());
         }
     }
 
@@ -147,13 +150,7 @@ public class DozeSettings extends SettingsPreferenceFragment implements
         Context context = getContext();
         ContentResolver resolver = context.getContentResolver();
 
-        if (preference == mDozeAlwaysOnPreference) {
-            boolean value = (Boolean) newValue;
-            Settings.Secure.putIntForUser(resolver, Settings.Secure.DOZE_ALWAYS_ON, 
-                 value ? 1 : 0, UserHandle.USER_CURRENT);
-            checkService(context);
-            return true;
-        } else if (preference == mTiltPreference) {
+        if (preference == mTiltPreference) {
             boolean value = (Boolean) newValue;
             Settings.Secure.putIntForUser(resolver, Settings.Secure.DOZE_TILT_GESTURE, 
                  value ? 1 : 0, UserHandle.USER_CURRENT);
@@ -276,7 +273,6 @@ public class DozeSettings extends SettingsPreferenceFragment implements
                     List<String> keys = super.getNonIndexableKeys(context);
 
                     if (!Utils.isDozeAlwaysOnAvailable(context)) {
-                        keys.add(KEY_DOZE_ALWAYS_ON);
                         keys.add(KEY_DOZE_ALWAYS_ON_SCHEDULE);
                     }
 

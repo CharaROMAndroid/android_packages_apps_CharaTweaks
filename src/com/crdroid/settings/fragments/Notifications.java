@@ -24,12 +24,9 @@ import android.os.Bundle;
 import android.os.UserHandle;
 import android.provider.Settings;
 
-import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceScreen;
-import androidx.preference.Preference.OnPreferenceChangeListener;
-import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
@@ -44,26 +41,18 @@ import com.crdroid.settings.preferences.CustomSeekBarPreference;
 import java.util.List;
 
 @SearchIndexable
-public class Notifications extends SettingsPreferenceFragment implements
-        Preference.OnPreferenceChangeListener {
+public class Notifications extends SettingsPreferenceFragment {
 
     public static final String TAG = "Notifications";
 
     private static final String LIGHT_BRIGHTNESS_CATEGORY = "light_brightness";
     private static final String BATTERY_LIGHTS_PREF = "battery_lights";
     private static final String NOTIFICATION_LIGHTS_PREF = "notification_lights";
-    private static final String FLASHLIGHT_CATEGORY = "flashlight_category";
-    private static final String FLASHLIGHT_CALL_PREF = "flashlight_on_call";
-    private static final String FLASHLIGHT_DND_PREF = "flashlight_on_call_ignore_dnd";
-    private static final String FLASHLIGHT_RATE_PREF = "flashlight_on_call_rate";
     private static final String HEADS_UP_TIMEOUT_PREF = "heads_up_timeout";
 
     private Preference mBatLights;
     private Preference mNotLights;
 
-    private ListPreference mFlashOnCall;
-    private SwitchPreferenceCompat mFlashOnCallIgnoreDND;
-    private CustomSeekBarPreference mFlashOnCallRate;
     private CustomSeekBarPreference mHeadsUpTimeOut;
 
     @Override
@@ -98,38 +87,6 @@ public class Notifications extends SettingsPreferenceFragment implements
                     (PreferenceCategory) prefScreen.findPreference(LIGHT_BRIGHTNESS_CATEGORY);
             prefScreen.removePreference(lightsCategory);
         }
-
-        if (!Utils.deviceHasFlashlight(mContext)) {
-            final PreferenceCategory flashlightCategory =
-                    (PreferenceCategory) prefScreen.findPreference(FLASHLIGHT_CATEGORY);
-            prefScreen.removePreference(flashlightCategory);
-        } else {
-            mFlashOnCall = (ListPreference)
-                    prefScreen.findPreference(FLASHLIGHT_CALL_PREF);
-            mFlashOnCall.setOnPreferenceChangeListener(this);
-
-            mFlashOnCallIgnoreDND = (SwitchPreferenceCompat)
-                    prefScreen.findPreference(FLASHLIGHT_DND_PREF);
-            int value = Settings.System.getInt(resolver,
-                    Settings.System.FLASHLIGHT_ON_CALL, 0);
-
-            mFlashOnCallRate = (CustomSeekBarPreference)
-                    prefScreen.findPreference(FLASHLIGHT_RATE_PREF);
-
-            mFlashOnCallIgnoreDND.setEnabled(value > 1);
-            mFlashOnCallRate.setEnabled(value > 0);
-        }
-    }
-
-    @Override
-    public boolean onPreferenceChange(Preference preference, Object newValue) {
-        if (preference == mFlashOnCall) {
-            int value = Integer.parseInt((String) newValue);
-            mFlashOnCallIgnoreDND.setEnabled(value > 1);
-            mFlashOnCallRate.setEnabled(value > 0);
-            return true;
-        }
-        return false;
     }
 
     private static int getDefaultDecay(Context context) {
@@ -195,12 +152,6 @@ public class Notifications extends SettingsPreferenceFragment implements
                             com.android.internal.R.bool.config_intrusiveNotificationLed);
                     if (!mNotLightsSupported)
                         keys.add(NOTIFICATION_LIGHTS_PREF);
-
-                    if (!Utils.deviceHasFlashlight(context)) {
-                        keys.add(FLASHLIGHT_CALL_PREF);
-                        keys.add(FLASHLIGHT_DND_PREF);
-                        keys.add(FLASHLIGHT_RATE_PREF);
-                    }
 
                     return keys;
                 }

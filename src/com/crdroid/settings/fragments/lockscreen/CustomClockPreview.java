@@ -42,6 +42,7 @@ import com.android.settings.core.SubSettingLauncher;
 
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
+@com.android.settingslib.search.SearchIndexable
 public class CustomClockPreview extends SettingsPreferenceFragment {
 
     private static final String TAG = "CustomClockPreview";
@@ -227,4 +228,8 @@ public class CustomClockPreview extends SettingsPreferenceFragment {
     public int getMetricsCategory() {
         return MetricsProto.MetricsEvent.CRDROID_SETTINGS;
     }
+
+    public static final com.android.settings.search.BaseSearchIndexProvider
+            SEARCH_INDEX_DATA_PROVIDER = new com.android.settings.search.BaseSearchIndexProvider(
+                    R.xml.lockscreen_clock_preview_settings);
 }
