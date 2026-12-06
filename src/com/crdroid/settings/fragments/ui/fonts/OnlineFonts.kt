@@ -487,8 +487,7 @@ internal class OnlineFontRepository(context: Context) {
         }
     }
 
-    fun load(file: File): Typeface? = runCatching { Typeface.createFromFile(file) }
-        .getOrNull()
+    fun load(file: File): Typeface? = ExternalFontInstaller(context).loadTypeface(file)
         ?.takeUnless { it === Typeface.DEFAULT }
         .also { if (it == null && !file.isDownload()) file.delete() }
 

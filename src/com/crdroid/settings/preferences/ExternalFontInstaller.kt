@@ -19,6 +19,7 @@ package com.crdroid.settings.preferences
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.fonts.FontFileUtil
+import android.graphics.fonts.FontSanitizer
 import android.graphics.fonts.FontManager
 import android.net.Uri
 import android.os.ParcelFileDescriptor
@@ -97,6 +98,8 @@ class ExternalFontInstaller(context: Context) {
     private val context: Context = context.applicationContext
     private val fontManager: FontManager? = this.context.getSystemService(FontManager::class.java)
 
+    private var previewSnapshot: File? = null
+
     // ---- State -----------------------------------------------------------------------------
 
     /**
@@ -130,7 +133,12 @@ class ExternalFontInstaller(context: Context) {
             previewOf(file, displayName)
         }
 
-    private fun previewOf(file: File, displayName: String?): FontFilePreview? {
+    private fun previewOf(raw: File, displayName: String?): FontFilePreview? {
+        val file = try {
+            sanitizedCopy(raw)
+        } finally {
+            raw.delete()
+        } ?: return null
         val postScriptName = extractPostScriptName(file)
         val typeface = postScriptName?.let {
             runCatching { Typeface.createFromFile(file) }
@@ -141,6 +149,8 @@ class ExternalFontInstaller(context: Context) {
             file.delete()
             return null
         }
+        previewSnapshot?.delete()
+        previewSnapshot = file
         return FontFilePreview(
             file = file,
             postScriptName = postScriptName,
@@ -161,7 +171,7 @@ class ExternalFontInstaller(context: Context) {
         val local = listOf(File(context.filesDir, CUSTOM_FONT_FILE), File(context.cacheDir, CUSTOM_FONT_FILE))
             .firstOrNull { it.isFile && it.length() > 0L }
         val file = local ?: customFontName()?.let { systemFontFile(it) }
-        return file?.let { runCatching { Typeface.createFromFile(it) }.getOrNull() }
+        return file?.let { loadTypeface(it) }
     }
 
     // ---- Install / clear -------------------------------------------------------------------
@@ -172,35 +182,40 @@ class ExternalFontInstaller(context: Context) {
      * restart, hence the reboot prompt.
      */
     suspend fun install(preview: FontFilePreview): InstallResult = withContext(Dispatchers.IO) {
-        val source = preview.file
-        if (!source.isFile || source.length() > MAX_FONT_BYTES) return@withContext InstallResult.Invalid
-        val postScriptName = extractPostScriptName(source) ?: return@withContext InstallResult.Invalid
-        val manager = fontManager ?: return@withContext InstallResult.Failed(RESULT_EXCEPTION)
+        // Revalidate a fresh isolated output: never trust a preview pathname at install time.
+        val source = sanitizedCopy(preview.file) ?: return@withContext InstallResult.Invalid
+        try {
+            val postScriptName = extractPostScriptName(source) ?: return@withContext InstallResult.Invalid
+            val manager = fontManager ?: return@withContext InstallResult.Failed(RESULT_EXCEPTION)
 
-        val code = runCatching {
-            ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
-                manager.installCustomFont(pfd)
+            val code = runCatching {
+                ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
+                    manager.installCustomFont(pfd)
+                }
+            }.onFailure { Log.e(TAG, "installCustomFont failed", it) }
+                .getOrDefault(RESULT_EXCEPTION)
+            if (code != FontManager.RESULT_SUCCESS) {
+                Log.e(TAG, "installCustomFont returned $code for $postScriptName")
+                return@withContext InstallResult.Failed(code)
             }
-        }.onFailure { Log.e(TAG, "installCustomFont failed", it) }
-            .getOrDefault(RESULT_EXCEPTION)
-        if (code != FontManager.RESULT_SUCCESS) {
-            Log.e(TAG, "installCustomFont returned $code for $postScriptName")
-            return@withContext InstallResult.Failed(code)
+
+            // Private copy for the picker's preview; the system keeps its own in /data/fonts.
+            runCatching {
+                val target = File(context.filesDir, CUSTOM_FONT_FILE)
+                val staged = File(context.filesDir, "$CUSTOM_FONT_FILE.tmp")
+                source.copyTo(staged, overwrite = true)
+                if (!staged.renameTo(target)) {
+                    staged.delete()
+                    error("Could not move preview copy")
+                }
+            }.onFailure { Log.w(TAG, "Could not keep a preview copy of the custom font", it) }
+            File(context.cacheDir, CUSTOM_FONT_FILE).delete()
+            preview.file.delete()
+            cleanupPreviewFont()
+            InstallResult.Success(postScriptName)
+        } finally {
+            source.delete()
         }
-
-        // Private copy for the picker's preview; the system keeps its own in /data/fonts.
-        runCatching {
-            val target = File(context.filesDir, CUSTOM_FONT_FILE)
-            val staged = File(context.filesDir, "$CUSTOM_FONT_FILE.tmp")
-            source.copyTo(staged, overwrite = true)
-            if (!staged.renameTo(target)) {
-                staged.delete()
-                error("Could not move preview copy")
-            }
-        }.onFailure { Log.w(TAG, "Could not keep a preview copy of the custom font", it) }
-        File(context.cacheDir, CUSTOM_FONT_FILE).delete()
-        cleanupPreviewFont()
-        InstallResult.Success(postScriptName)
     }
 
     /**
@@ -305,6 +320,35 @@ class ExternalFontInstaller(context: Context) {
         }
     }
 
+    /**
+     * Blocking. All native parsing uses a unique rewritten output, never the picked,
+     * downloaded or legacy cached bytes. Unavailable/rejecting sanitizer fails closed.
+     */
+    fun loadTypeface(source: File): Typeface? {
+        val sanitized = sanitizedCopy(source) ?: return null
+        return try {
+            runCatching { Typeface.createFromFile(sanitized) }.getOrNull()
+        } finally {
+            sanitized.delete()
+        }
+    }
+
+    private fun sanitizedCopy(source: File): File? {
+        var output: File? = null
+        return try {
+            require(source.isFile && source.length() in 1..MAX_FONT_BYTES)
+            val target = File.createTempFile("font-sanitized-", ".ttf", context.cacheDir)
+            output = target
+            FontSanitizer.sanitize(context, source, target)
+            require(target.isFile && target.length() in 1..MAX_FONT_BYTES)
+            target
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not sanitize font", e)
+            output?.delete()
+            null
+        }
+    }
+
     private fun queryDisplayName(uri: Uri): String? = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
@@ -325,6 +369,8 @@ class ExternalFontInstaller(context: Context) {
     }.getOrNull()
 
     private fun cleanupPreviewFont() {
+        previewSnapshot?.delete()
+        previewSnapshot = null
         try {
             val previewFile = File(context.cacheDir, TEMP_PREVIEW_FONT)
             if (previewFile.exists()) previewFile.delete()
