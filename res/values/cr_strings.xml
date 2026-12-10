@@ -2140,6 +2140,7 @@ A small donation helps keep this project, and crDroid, alive and improving. You 
 
     <!-- Build Details -->
     <string name="build_maintainer_title">Chaos engineer</string>
+    <string name="build_maintainer_unofficial">Unofficial</string>
     <string name="build_maintainer_summary">Community</string>
     <string name="build_maintainer_donate_url" translatable="false">https://paypal.me/bunnypad</string>
     
