@@ -19,8 +19,10 @@ class NavigationGroupsTest(unittest.TestCase):
             "ct_appearance_group": {"shade_color_style", "gradient_settings",
                                     "android.theme.customization.fonts",
                                     "system_emoji", "monet_engine",
-                                    "custom_system_theme", "settings_icon"},
-            "ct_animation_group": {"boot_animation", "charging_animation"},
+                                    "icon_pack", "android.theme.customization.navbar",
+                                    "settings_icon"},
+            "ct_animation_group": {"boot_animation", "charging_animation",
+                                   "charging_animation_style"},
             "ct_display_group": {"display_cutout_force_fullscreen_settings",
                                  "screen_off_animation", "smart_pixels"},
         }
