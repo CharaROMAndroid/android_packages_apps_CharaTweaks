@@ -21,6 +21,6 @@
         <Preference
             android:key="cr_drill"
             android:selectable="false"
-            android:layout="@layout/drill"/>
+            settings:layout="@layout/drill"/>
 
 </PreferenceScreen>
