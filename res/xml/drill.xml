@@ -18,9 +18,8 @@
     xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
     android:title="@string/drill_title" >
 
-        <PreferenceScreen
+        <Preference
             android:key="cr_drill"
-            android:enabled="false"
             android:selectable="false"
             android:layout="@layout/drill"/>
 
