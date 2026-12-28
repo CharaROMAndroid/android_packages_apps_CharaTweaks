@@ -15,14 +15,17 @@
 -->
 
  <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-     android:layout_width="fill_parent"
-     android:layout_height="fill_parent"
-     android:gravity="top">
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+     android:gravity="center_horizontal"
+     android:orientation="vertical">
 
          <ImageView
-             android:layout_width="fill_parent"
-             android:layout_height="fill_parent"
-             android:gravity="top"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:adjustViewBounds="true"
+             android:scaleType="fitCenter"
+             android:importantForAccessibility="yes"
              android:contentDescription="@string/drill_image_description"
              android:src="@drawable/ic_drill_pic"/>
  </LinearLayout>
